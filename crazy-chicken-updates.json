@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "packageName": "com.chickenclicker.crazychickenraiser",
+  "releases": [
+    {
+      "store": "onestore",
+      "versionCode": 2,
+      "versionName": "1.0.1"
+    }
+  ]
+}
