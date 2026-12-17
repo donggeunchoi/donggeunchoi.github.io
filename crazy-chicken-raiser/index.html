@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <title>미친치킨키우기</title>
+  <style>
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#121722;color:#fff;font-family:system-ui,sans-serif}
+    #unity-canvas{display:block;width:100%;height:100%;height:100dvh;touch-action:none;outline:none}
+    #loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:16px;background:#121722}
+    progress{width:min(70vw,360px);accent-color:#ffc857}
+    #error{display:none;position:fixed;inset:15%;padding:24px;background:#30222a;white-space:pre-wrap;overflow:auto}
+  </style>
+<meta name="description" content="하늘에서 떨어지는 병맛 닭 55종을 모으고 방목·판매하며 닭장을 키우는 도트 클리커">
+<meta property="og:title" content="미친치킨키우기">
+<meta property="og:description" content="하늘에서 떨어지는 병맛 닭 55종을 모으고 방목·판매하며 닭장을 키우는 도트 클리커">
+<meta property="og:image" content="https://donggeunchoi.github.io/crazy-chicken-raiser/thumbnail.jpg">
+<meta property="og:url" content="https://donggeunchoi.github.io/crazy-chicken-raiser/">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="icon.png">
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading"><div>미친치킨키우기</div><progress id="progress" max="1" value="0"></progress></div>
+  <div id="error" role="alert"></div>
+  <script>
+    var canvas = document.getElementById("unity-canvas");
+    var config = {
+      dataUrl: "Build/WebGL.data.unityweb",
+      frameworkUrl: "Build/WebGL.framework.js.unityweb",
+      codeUrl: "Build/WebGL.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "unity",
+      productVersion: "1.0",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      matchWebGLToCanvasSize: true,
+      showBanner: function(message,type) { if(type === "error") showError(message); }
+    };
+    function showError(message) {
+      var error = document.getElementById("error");
+      error.textContent = "게임을 시작하지 못했습니다. 페이지를 새로고침해 주세요.\n" + message;
+      error.style.display = "block";
+    }
+
+    var dataBlobUrl = null;
+    function releaseDataBlob() {
+      if (dataBlobUrl) { URL.revokeObjectURL(dataBlobUrl); dataBlobUrl = null; }
+    }
+    async function downloadGameData() {
+      var response = await fetch("Build/data-chunks.json");
+      if (!response.ok) throw new Error("게임 데이터를 불러오지 못했습니다.");
+      var manifest = await response.json(), parts = [], loaded = 0;
+      for (var chunk of manifest.chunks) {
+        var part = await fetch(chunk.url);
+        if (!part.ok) throw new Error("게임 파일 다운로드에 실패했습니다. 새로고침해 주세요.");
+        var bytes = await part.arrayBuffer();
+        if (bytes.byteLength !== chunk.bytes) throw new Error("게임 파일을 다시 내려받아야 합니다. 새로고침해 주세요.");
+        parts.push(bytes); loaded += bytes.byteLength;
+        document.getElementById("progress").value = 0.75 * loaded / manifest.bytes;
+      }
+      dataBlobUrl = URL.createObjectURL(new Blob(parts, {type:"application/octet-stream"}));
+      parts.length = 0;
+      config.dataUrl = dataBlobUrl;
+      config.cacheControl = function() { return "no-store"; };
+    }
+
+    var script = document.createElement("script");
+    script.src = "Build/WebGL.loader.js";
+    script.onload = async function() {
+      try { await downloadGameData(); } catch (error) { showError(error.message); return; }
+      createUnityInstance(canvas, config, function(value) {
+        document.getElementById("progress").value = 0.75 + value * 0.25;
+      }).then(function(instance) {
+        releaseDataBlob();
+        window.chickenGame = instance;
+        document.getElementById("loading").style.display = "none";
+        canvas.focus();
+      }).catch(function(error) { releaseDataBlob(); showError(error); });
+    };
+    script.onerror = function() { showError("게임 파일을 내려받을 수 없습니다."); };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

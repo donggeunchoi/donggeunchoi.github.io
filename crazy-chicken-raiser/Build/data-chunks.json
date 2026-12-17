@@ -1,0 +1,25 @@
+{
+  "bytes": 132549995,
+  "chunks": [
+    {
+      "url": "Build/game-data-000.bin",
+      "bytes": 33554432,
+      "sha256": "cd2d643ab9e9030f33e5dbe951a9742e9cfb125d417fd084f0fbd82a7fe7ecd8"
+    },
+    {
+      "url": "Build/game-data-001.bin",
+      "bytes": 33554432,
+      "sha256": "5338e5f4ebbe08558572b8b50a6b711eea7a6af19f820472ece2f1760390e6eb"
+    },
+    {
+      "url": "Build/game-data-002.bin",
+      "bytes": 33554432,
+      "sha256": "6b998f947f7ba481dbb5e5ccedea4f1a0a07c36abb086a06ee20604b8f86fc4a"
+    },
+    {
+      "url": "Build/game-data-003.bin",
+      "bytes": 31886699,
+      "sha256": "66c62de23af17ac53cb5f7a92eaead2513798dae22d58e5eb858f1f238f97084"
+    }
+  ]
+}
